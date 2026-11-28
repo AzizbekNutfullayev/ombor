@@ -10,13 +10,13 @@ app.use(cors());
 app.use(express.json());
 
 // Render va CI/CD uchun sog'liq tekshiruvi (bazani ham tekshiradi)
-app.get('/health', async(req, res) => {
-    try {
-        await pool.query('SELECT 1');
-        res.json({ status: 'ok', db: 'ok' });
-    } catch (e) {
-        res.status(503).json({ status: 'error', db: 'down' });
-    }
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', db: 'ok' });
+  } catch (e) {
+    res.status(503).json({ status: 'error', db: 'down' });
+  }
 });
 
 app.use('/api/products', require('./routes/products'));
@@ -32,10 +32,7 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
-    app.listen(PORT, () => console.log(`Server ${PORT}-portda ishlayapti`));
+  app.listen(PORT, () => console.log(`Server ${PORT}-portda ishlayapti`));
 }
 
 module.exports = app;
-
-
-//fedfefef

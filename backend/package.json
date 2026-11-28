@@ -5,7 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "db:setup": "node db/run.js all",
+    "db:schema": "node db/run.js schema",
+    "db:seed": "node db/run.js seed",
+    "db:reset": "node db/run.js reset"
   },
   "engines": {
     "node": ">=18"
