@@ -1,0 +1,82 @@
+name: CI
+
+# Har push va pull request da ishga tushadi
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Bir xil branch uchun yangi push kelsa, eski tugallanmagan tekshiruv bekor qilinadi
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (SQL + API testlari)
+    runs-on: ubuntu-latest
+
+    # Tekshiruv uchun vaqtinchalik PostgreSQL (Render bazasiga tegmaydi)
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ombor_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://ombor:moI7nxUyQL7Evdi4BSNrWrQd7TwLC9I8@dpg-dbsro6bm8hqs73comuf0-a.oregon-postgres.render.com/ombor_47fb
+      DB_SSL: "false"
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Kutubxonalarni o'rnatish
+        run: npm ci
+
+      - name: Bazani yaratish (db/schema va db/seeds fayllari)
+        run: npm run db:setup
+
+      - name: API testlari
+        run: npm test
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Kutubxonalarni o'rnatish
+        run: npm ci
+
+      - name: Build
+        run: npm run build
