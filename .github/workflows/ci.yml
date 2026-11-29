@@ -33,7 +33,8 @@ jobs:
           --health-retries 10
 
     env:
-      DATABASE_URL: postgresql://ombor:moI7nxUyQL7Evdi4BSNrWrQd7TwLC9I8@dpg-dbsro6bm8hqs73comuf0-a.oregon-postgres.render.com/ombor_47fb
+      # CI ichidagi vaqtinchalik baza (yuqoridagi services.postgres)
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ombor_test
       DB_SSL: "false"
 
     defaults:
